@@ -87,10 +87,10 @@ function initSnowfall() {
 
             ctx.beginPath();
             ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255, 255, 255, ' + f.alpha.toFixed(2) + ')';
+            ctx.fillStyle = 'rgba(255, 255, 255, ' + Math.min(0.92, f.alpha + 0.15).toFixed(2) + ')';
             ctx.fill();
-            ctx.lineWidth = 0.7;
-            ctx.strokeStyle = 'rgba(186, 224, 255, ' + (f.alpha * 0.72).toFixed(2) + ')';
+            ctx.lineWidth = 0.6;
+            ctx.strokeStyle = 'rgba(186, 230, 253, ' + (f.alpha * 0.65).toFixed(2) + ')';
             ctx.stroke();
         }
 
