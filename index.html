@@ -2,23 +2,30 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Условия аренды Электровело от нашей компании</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff6600'/%3E%3Cpath d='M16 5v22M5 16h22M8.2 8.2l15.6 15.6M23.8 8.2L8.2 23.8' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
+    <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
+    <a href="#main" class="skip-link">Перейти к содержимому</a>
+
     <!-- HEADER -->
     <header class="header">
         <div class="container header-container">
-            <a href="#" class="logo-link">
-                <img src="logo.png" alt="Экспресс Плюс" class="logo">
+            <a href="#rent" class="brand-mark" aria-label="Наверх">
+                <svg class="brand-snowflake" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+                    <path d="M12 2l2 2.5M12 2l-2 2.5M12 22l2-2.5M12 22l-2-2.5M2 12l2.5-2M2 12l2.5 2M22 12l-2.5-2M22 12l-2.5 2"/>
+                </svg>
+                <span class="brand-text">Аренда Электровело</span>
             </a>
 
-            <nav class="nav" id="mainNav">
+            <nav class="nav" id="mainNav" aria-label="Основная навигация">
                 <ul class="nav-list">
                     <li><a href="#rent" class="nav-link">Условия аренды</a></li>
                     <li><a href="#aist" class="nav-link">Предложение от "Аист"</a></li>
@@ -28,7 +35,7 @@
             </nav>
 
             <div class="header-actions">
-                <button class="burger-btn" id="burgerBtn" type="button" aria-label="Открыть меню" aria-expanded="false">
+                <button class="burger-btn" id="burgerBtn" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav">
                     <span class="burger-line"></span>
                     <span class="burger-line"></span>
                     <span class="burger-line"></span>
@@ -38,7 +45,7 @@
     </header>
 
     <!-- MOBILE MENU OVERLAY -->
-    <div class="nav-backdrop" id="navBackdrop"></div>
+    <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
 
     <!-- MAIN CONTENT -->
     <main class="main-content" id="main">
@@ -128,10 +135,10 @@
         <!-- 3. СПЕЦИАЛЬНОЕ ПРЕДЛОЖЕНИЕ -->
         <section class="section u2-section" id="u2">
             <div class="container">
-                <div class="section-header">
+                <div class="section-header u2-section-header">
                     <span class="u2-specs-badge">СПЕЦИАЛЬНОЕ ПРЕДЛОЖЕНИЕ</span>
-                    <h2 class="u2-title" style="color: #ffffff;">U2 PRO</h2>
-                    <p class="u2-desc" style="max-width: 48rem; margin: 0 auto 2.5rem; text-align: center;">
+                    <h2 class="u2-title">U2 PRO</h2>
+                    <p class="u2-desc u2-desc-centered">
                         АКБ 60/45 LiFePO4 тот самый вариант АКБ которые не загораются и зимой держат заряд по 12-14 часов (есть вариации аренды без АКБ, с 1м АКБ, с 2мя АКБ)
                     </p>
                 </div>
@@ -144,7 +151,7 @@
                     </div>
 
                     <div class="u2-content">
-                        <h3 style="font-size: 1.25rem; font-weight: 700; color: #ffffff; margin-bottom: 1rem;">Комплектация:</h3>
+                        <h3 class="u2-kit-heading">Комплектация:</h3>
                         <div class="kit-grid">
                             <div class="kit-item">Двойная сидушка</div>
                             <div class="kit-item">Сигнализация</div>
@@ -180,7 +187,7 @@
             <div class="container">
                 <div class="delivery-card">
                     <div class="delivery-content">
-                        <h2 style="font-size: 1.85rem; font-weight: 800; color: var(--text-primary); line-height: 1.35;">
+                        <h2 class="delivery-heading">
                             Так же для Вас действует доставка по СПБ и ЛО до Даркстора или до дома на нашем автомобиле
                         </h2>
                     </div>
@@ -197,8 +204,12 @@
     <footer class="footer">
         <div class="container footer-container">
             <div class="footer-center-content">
-                <img src="logo.png" alt="Логотип" class="footer-logo">
-                <p class="footer-tagline">«Экспресс плюс»</p>
+                <a href="#rent" class="footer-brand">
+                    <svg class="brand-snowflake" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                        <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+                    </svg>
+                    <span>Аренда Электровело</span>
+                </a>
                 <ul class="footer-links">
                     <li><a href="#rent">Условия аренды</a></li>
                     <li><a href="#aist">Предложение от "Аист"</a></li>
@@ -208,14 +219,14 @@
             </div>
 
             <div class="footer-bottom">
-                <p class="copyright">© 2026 «Экспресс плюс». Все права защищены.</p>
+                <p class="copyright">© 2026 Все права защищены.</p>
             </div>
         </div>
     </footer>
 
     <!-- SCROLL TO TOP BUTTON -->
     <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Вернуться наверх" type="button">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
     </button>
 
     <script src="script.js"></script>

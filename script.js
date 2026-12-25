@@ -1,36 +1,139 @@
 /**
- * EXPRESS PLUS - REFERRAL PROGRAM INTERACTIVE SCRIPT
+ * Electric Bike Rental Interactive Script
  */
 
 document.addEventListener('DOMContentLoaded', function() {
+    initSnowfall();
     initMobileNavigation();
-    initFaqAccordion();
-    initPhoneMask();
-    initTelegramFormatter();
-    initFormHandler();
     initScrollTop();
 });
 
-/* ==========================================================================
-   1. MOBILE NAVIGATION & BURGER MENU
-   ========================================================================== */
+function initSnowfall() {
+    const canvas = document.getElementById('snowCanvas');
+    if (!canvas || !canvas.getContext) return;
+
+    const motionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motionQuery && motionQuery.matches) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let flakes = [];
+    let rafId = null;
+    let lastTime = 0;
+
+    function createFlake(startAbove) {
+        const radius = 1.4 + Math.random() * 2.6;
+        return {
+            x: Math.random() * width,
+            y: startAbove ? -10 - Math.random() * height * 0.2 : Math.random() * height,
+            r: radius,
+            vy: 24 + radius * 12 + Math.random() * 14,
+            vx: -8 + Math.random() * 16,
+            swayPhase: Math.random() * Math.PI * 2,
+            swaySpeed: 0.8 + Math.random() * 1.1,
+            swayAmp: 10 + Math.random() * 14,
+            alpha: 0.35 + Math.random() * 0.45
+        };
+    }
+
+    function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCount = Math.min(54, Math.max(20, Math.floor(width / 25)));
+        if (flakes.length < targetCount) {
+            while (flakes.length < targetCount) {
+                flakes.push(createFlake(false));
+            }
+        } else if (flakes.length > targetCount) {
+            flakes.length = targetCount;
+        }
+    }
+
+    function tick(now) {
+        if (document.hidden) {
+            lastTime = now;
+            rafId = window.requestAnimationFrame(tick);
+            return;
+        }
+
+        const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0.016;
+        lastTime = now;
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            f.swayPhase += f.swaySpeed * dt;
+            f.y += f.vy * dt;
+            f.x += (f.vx + Math.sin(f.swayPhase) * f.swayAmp) * dt;
+
+            if (f.y > height + 8) {
+                f.y = -8;
+                f.x = Math.random() * width;
+            }
+            if (f.x > width + 8) {
+                f.x = -8;
+            } else if (f.x < -8) {
+                f.x = width + 8;
+            }
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, ' + f.alpha.toFixed(2) + ')';
+            ctx.fill();
+            ctx.lineWidth = 0.7;
+            ctx.strokeStyle = 'rgba(186, 224, 255, ' + (f.alpha * 0.72).toFixed(2) + ')';
+            ctx.stroke();
+        }
+
+        rafId = window.requestAnimationFrame(tick);
+    }
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    rafId = window.requestAnimationFrame(tick);
+
+    if (motionQuery && motionQuery.addEventListener) {
+        motionQuery.addEventListener('change', function(e) {
+            if (e.matches && rafId) {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+                ctx.clearRect(0, 0, width, height);
+            }
+        });
+    }
+}
+
 function initMobileNavigation() {
     const burgerBtn = document.getElementById('burgerBtn');
     const mainNav = document.getElementById('mainNav');
     const navBackdrop = document.getElementById('navBackdrop');
-    const navLinks = document.querySelectorAll('.nav-link, .nav-mobile-cta');
+    const navLinks = document.querySelectorAll('.nav-link');
 
     if (!burgerBtn || !mainNav) return;
 
     function toggleMenu(isOpen) {
-        const state = typeof isOpen === 'boolean' ? isOpen : !mainNav.classList.contains('open');
+        const state = typeof isOpen == 'boolean' ? isOpen : !mainNav.classList.contains('open');
         burgerBtn.classList.toggle('active', state);
-        burgerBtn.setAttribute('aria-expanded', state);
+        burgerBtn.setAttribute('aria-expanded', String(state));
+        burgerBtn.setAttribute('aria-label', state ? 'Закрыть меню' : 'Открыть меню');
         mainNav.classList.toggle('open', state);
         if (navBackdrop) {
             navBackdrop.classList.toggle('active', state);
         }
         document.body.style.overflow = state ? 'hidden' : '';
+
+        if (!state) {
+            burgerBtn.focus();
+        }
     }
 
     burgerBtn.addEventListener('click', function() {
@@ -43,275 +146,21 @@ function initMobileNavigation() {
         });
     }
 
-    // Close menu when clicking any nav link
-    navLinks.forEach(link => {
+    navLinks.forEach(function(link) {
         link.addEventListener('click', function() {
-            toggleMenu(false);
+            if (mainNav.classList.contains('open')) {
+                toggleMenu(false);
+            }
         });
     });
 
-    // Close menu on Escape key
     document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && mainNav.classList.contains('open')) {
+        if (e.key == 'Escape' && mainNav.classList.contains('open')) {
             toggleMenu(false);
         }
     });
 }
 
-/* ==========================================================================
-   2. FAQ ACCORDION
-   ========================================================================== */
-function initFaqAccordion() {
-    const faqItems = document.querySelectorAll('.faq-item');
-
-    faqItems.forEach(item => {
-        const questionBtn = item.querySelector('.faq-question');
-        if (!questionBtn) return;
-
-        questionBtn.addEventListener('click', function() {
-            const isActive = item.classList.contains('active');
-
-            // Optional: close other open items for cleaner UI
-            faqItems.forEach(otherItem => {
-                if (otherItem !== item && otherItem.classList.contains('active')) {
-                    otherItem.classList.remove('active');
-                    const otherBtn = otherItem.querySelector('.faq-question');
-                    if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
-                }
-            });
-
-            // Toggle current
-            item.classList.toggle('active', !isActive);
-            questionBtn.setAttribute('aria-expanded', !isActive);
-        });
-    });
-}
-
-/* ==========================================================================
-   3. QUICK SELECT VACANCY HELPER (HERO 2 CTA)
-   ========================================================================== */
-window.selectPickerVacancy = function() {
-    const pickerRadio = document.querySelector('input[name="courier-type"][value="picker"]');
-    if (pickerRadio) {
-        pickerRadio.checked = true;
-        pickerRadio.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-};
-
-/* ==========================================================================
-   4. PHONE INPUT MASK (+7 (XXX) XXX-XX-XX)
-   ========================================================================== */
-function initPhoneMask() {
-    const phoneInput = document.getElementById('friend-phone');
-    if (!phoneInput) return;
-
-    phoneInput.addEventListener('input', function(e) {
-        let input = e.target;
-        let value = input.value.replace(/\D/g, '');
-        let formattedValue = '';
-
-        if (!value) {
-            input.value = '';
-            return;
-        }
-
-        // Handle 7 or 8 as first digit
-        if (['7', '8', '9'].indexOf(value[0]) > -1) {
-            if (value[0] === '9') value = '7' + value;
-            const firstDigit = '+7';
-            formattedValue = firstDigit + ' ';
-
-            if (value.length > 1) {
-                formattedValue += '(' + value.substring(1, 4);
-            }
-            if (value.length >= 5) {
-                formattedValue += ') ' + value.substring(4, 7);
-            }
-            if (value.length >= 8) {
-                formattedValue += '-' + value.substring(7, 9);
-            }
-            if (value.length >= 10) {
-                formattedValue += '-' + value.substring(9, 11);
-            }
-        } else {
-            // Default for international or standard
-            formattedValue = '+' + value.substring(0, 16);
-        }
-
-        input.value = formattedValue;
-    });
-
-    phoneInput.addEventListener('keydown', function(e) {
-        // Backspace handling
-        if (e.key === 'Backspace' && e.target.value.length <= 4) {
-            e.target.value = '';
-        }
-    });
-}
-
-/* ==========================================================================
-   5. TELEGRAM INPUT FORMATTER
-   ========================================================================== */
-function initTelegramFormatter() {
-    const tgInput = document.getElementById('friend-tg');
-    if (!tgInput) return;
-
-    tgInput.addEventListener('input', function(e) {
-        let value = e.target.value.trim();
-        if (value && value !== '@' && !value.startsWith('@')) {
-            e.target.value = '@' + value.replace(/@/g, '');
-        }
-    });
-
-    tgInput.addEventListener('keydown', function(e) {
-        if (e.key === 'Backspace' && e.target.value === '@') {
-            e.target.value = '';
-        }
-    });
-}
-
-/* ==========================================================================
-   6. FORM VALIDATION & AJAX SUBMISSION (FORMSPREE)
-   ========================================================================== */
-function initFormHandler() {
-    const form = document.getElementById('referralForm');
-    const submitBtn = document.getElementById('submitBtn');
-
-    if (!form || !submitBtn) return;
-
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-
-        const rawTg = document.getElementById('friend-tg').value.trim();
-        const formData = {
-            referrerName: document.getElementById('referrer-name').value.trim(),
-            friendName: document.getElementById('friend-name').value.trim(),
-            friendTg: rawTg === '@' ? '' : rawTg,
-            friendPhone: document.getElementById('friend-phone').value.trim(),
-            courierType: document.querySelector('input[name="courier-type"]:checked')?.value || '',
-            submissionTime: new Date().toISOString()
-        };
-
-        if (validateFormData(formData)) {
-            sendFormData(formData);
-        }
-    });
-
-    function validateFormData(data) {
-        if (!data.referrerName || data.referrerName.length < 3) {
-            showFormMessage('Пожалуйста, введите ваше полное ФИО', 'error');
-            focusField('referrer-name');
-            return false;
-        }
-
-        const digitsOnly = data.friendPhone.replace(/\D/g, '');
-        if (!data.friendPhone || digitsOnly.length < 11) {
-            showFormMessage('Пожалуйста, введите полный номер телефона для связи', 'error');
-            focusField('friend-phone');
-            return false;
-        }
-
-        if (data.friendTg) {
-            if (!data.friendTg.startsWith('@')) {
-                showFormMessage('Ник Telegram должен начинаться с символа @', 'error');
-                focusField('friend-tg');
-                return false;
-            }
-            if (data.friendTg.length < 2) {
-                showFormMessage('Пожалуйста, укажите корректный ник Telegram', 'error');
-                focusField('friend-tg');
-                return false;
-            }
-        }
-
-        if (!data.courierType) {
-            showFormMessage('Пожалуйста, выберите интересующую программу (аренда, выкуп или U2 PRO)', 'error');
-            return false;
-        }
-
-        return true;
-    }
-
-    function sendFormData(data) {
-        const originalContent = submitBtn.innerHTML;
-        submitBtn.innerHTML = `
-            <svg class="spin-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/></svg>
-            <span>Отправка заявки...</span>
-        `;
-        submitBtn.disabled = true;
-
-        let programName = 'Аренда по часам (0 ₽ при 72+ ч)';
-        if (data.courierType === 'buyout') programName = 'Выкуп за 3 месяца в собственность';
-        if (data.courierType === 'u2-pro') programName = 'Спецпредложение U2 PRO (LiFePO4)';
-
-        fetch('https://formspree.io/f/mnnrypbl', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify({
-                _subject: "Новая заявка на электробайк: " + programName,
-                fullName: data.referrerName,
-                location: data.friendName || 'Не указано',
-                telegram: data.friendTg,
-                phone: data.friendPhone,
-                program: programName,
-                submissionTime: data.submissionTime
-            })
-        })
-        .then(response => {
-            if (response.ok) {
-                showFormMessage('🎉 Заявка успешно принята! Координатор свяжется с вами в течение 15 минут для подтверждения бронирования и адреса филиала.', 'success');
-                form.reset();
-            } else {
-                throw new Error('Ошибка сервера');
-            }
-        })
-        .catch(error => {
-            showFormMessage('Произошла ошибка при отправке заявки. Пожалуйста, проверьте интернет-соединение или напишите нам напрямую в Telegram.', 'error');
-        })
-        .finally(() => {
-            submitBtn.innerHTML = originalContent;
-            submitBtn.disabled = false;
-        });
-    }
-
-    function focusField(id) {
-        const el = document.getElementById(id);
-        if (el) {
-            el.focus();
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-    }
-
-    function showFormMessage(message, type) {
-        removeFormMessages();
-
-        const alertBox = document.createElement('div');
-        alertBox.className = `form-alert form-alert-${type}`;
-        alertBox.textContent = message;
-
-        form.insertBefore(alertBox, form.firstChild);
-
-        alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-        if (type === 'error') {
-            setTimeout(() => {
-                if (alertBox.parentNode) alertBox.parentNode.removeChild(alertBox);
-            }, 6000);
-        }
-    }
-
-    function removeFormMessages() {
-        const oldAlerts = form.querySelectorAll('.form-alert');
-        oldAlerts.forEach(el => el.remove());
-    }
-}
-
-/* ==========================================================================
-   7. SCROLL TO TOP BUTTON
-   ========================================================================== */
 function initScrollTop() {
     const scrollBtn = document.getElementById('scrollTopBtn');
     if (!scrollBtn) return;
